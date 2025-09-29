@@ -1,0 +1,85 @@
+7 import pandas as pd
+
+from sklearn.model_selection import train_test_split
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+from sklearn.naive_bayes import MultinomialNB
+
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+# -------------------------- # 1. Sample Dataset (self-contained)
+
+# -------------------------- data = pd.DataFrame({
+
+'label': ['ham','spam','ham','spam','ham','spam','ham','spam','ham','spam'],
+
+'message': [ "Hey, are we meeting tomorrow?", "Congratulations! You won a $1000 Walmart gift card. Click here to
+
+claim now.", "Don't forget to submit the report.", "Exclusive deal just for you! Limited time offer. Buy now.", "Can you send me the notes from class?", "You have been selected for a free cruise! Call now.", "Let's catch up for lunch.", "Winner! Claim your $500 Amazon gift card today!", "Are you available for the meeting today?", "Limited offer: Get cheap meds online. Order now!"
+
+]
+
+})
+
+print("Dataset sample:")
+
+print(data.head())
+# -------------------------- # 2. Encode labels (ham=0, spam=1)
+
+# -------------------------- data['label'] = data['label'].map({'ham': 0, 'spam': 1})
+
+# -------------------------- # 3. Train-test split
+
+# -------------------------- X_train, X_test, y_train, y_test = train_test_split(
+
+data['message'], data['label'], test_size=0.2, random_state=42
+
+)
+
+# -------------------------- # 4. Text Vectorization (TF-IDF)
+
+# -------------------------- vectorizer = TfidfVectorizer(stop_words='english')
+
+X_train_tfidf = vectorizer.fit_transform(X_train)
+
+X_test_tfidf = vectorizer.transform(X_test)
+
+# -------------------------- # 5. Train Naive Bayes model
+
+# -------------------------- model = MultinomialNB()
+
+model.fit(X_train_tfidf, y_train)
+
+# -------------------------- # 6. Evaluate model
+
+# -------------------------- y_pred = model.predict(X_test_tfidf)
+
+print("\nModel Performance:")
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+print("Classification Report:\n", classification_report(y_test, y_pred))
+
+# -------------------------- # 7. Test with sample inputs
+
+# -------------------------- sample_emails = [ "Congratulations! You won a $1000 Walmart gift card. Click here to
+
+claim now.", "Hey, are we still meeting for lunch tom
+"Exclusive deal just for you!!! Limited time offer. Buy now.", "Don't forget to submit the project by tonight."
+
+]
+
+sample_tfidf = vectorizer.transform(sample_emails)
+
+predictions = model.predict(sample_tfidf)
+
+print("\nSample Predictions:")
+
+for email, label in zip(sample_emails, predictions):
+
+print(f"Message: {email}\nPrediction: {'SPAM' if label==1 else
+
+'HAM'}\n")
